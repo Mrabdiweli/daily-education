@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Education | Learn Every Day</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7fb;color:#202b3c}
+header{background:#123b63;color:white;padding:20px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:25px;font-weight:bold}
+nav a{color:white;text-decoration:none;margin:0 8px;font-size:14px}
+button,.btn{background:#f2a900;color:#142b43;border:0;padding:11px 17px;border-radius:7px;cursor:pointer;font-weight:bold}
+select,input{padding:11px;border:1px solid #ccd3dd;border-radius:7px}
+.hero{background:linear-gradient(120deg,#123b63,#167c91);color:white;padding:65px 8%;text-align:center}
+.hero h1{font-size:38px;margin:0 0 15px}
+.hero p{font-size:18px;line-height:1.6}
+.wrap{max-width:1100px;margin:auto;padding:35px 18px}
+h2{color:#123b63}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 14px #152b4310}
+.card h3{color:#167c91}
+.card p{line-height:1.6}
+.tag{color:#167c91;font-size:12px;font-weight:bold}
+section{scroll-margin-top:20px}
+.search{width:100%;max-width:450px;margin:10px 0 22px}
+.panel{background:white;padding:22px;border-radius:12px;margin-top:18px}
+footer{background:#123b63;color:white;text-align:center;padding:30px}
+footer a{color:#ffcf55}
+.hidden{display:none}
+.quiz-question{padding:12px 0;border-bottom:1px solid #ddd}
+.quiz-question label{display:block;margin:8px}
+@media(max-width:600px){.hero h1{font-size:29px}nav{line-height:2}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">📘 Daily Education</div>
+ <nav>
+  <a href="#home" data-en="Home" data-so="Bogga Hore">Home</a>
+  <a href="#articles" data-en="Articles" data-so="Maqaallo">Articles</a>
+  <a href="#lessons" data-en="Lessons" data-so="Casharro">Lessons</a>
+  <a href="#pdfs" data-en="PDF Notes" data-so="Buugaag PDF">PDF Notes</a>
+  <a href="#quiz" data-en="Quiz" data-so="Imtixaan">Quiz</a>
+  <a href="#about" data-en="About" data-so="Nagu Saabsan">About</a>
+ </nav>
+ <select id="language" onchange="changeLanguage()">
+  <option value="en">English</option>
+  <option value="so">Af-Soomaali</option>
+ </select>
+</header>
+
+<section class="hero" id="home">
+ <h1 data-en="Welcome to Daily Education" data-so="Ku Soo Dhawoow Daily Education">Welcome to Daily Education</h1>
+ <p data-en="Learn something new every day. Read educational articles, study lessons and improve your knowledge." data-so="Maalin kasta wax cusub baro. Akhri maqaallo waxbarasho, baro casharro, kobci aqoontaada.">Learn something new every day. Read educational articles, study lessons and improve your knowledge.</p>
+ <a class="btn" href="#articles" data-en="Start Learning" data-so="Bilow Waxbarashada">Start Learning</a>
+</section>
+
+<main class="wrap">
+
+<section id="articles">
+ <h2 data-en="Latest Educational Articles" data-so="Maqaalladii Ugu Dambeeyay">Latest Educational Articles</h2>
+ <input class="search" id="search" oninput="searchContent()" placeholder="Search articles and lessons...">
+ <div class="cards" id="articleCards">
+  <article class="card searchable">
+   <span class="tag">ENGLISH</span>
+   <h3 data-en="Why Is Education Important?" data-so="Maxay Waxbarashadu Muhiim u Tahay?">Why Is Education Important?</h3>
+   <p data-en="Education gives people knowledge, skills and opportunities to build a better future." data-so="Waxbarashadu waxay dadka siisaa aqoon, xirfado iyo fursado ay mustaqbal wanaagsan ku dhistaan.">Education gives people knowledge, skills and opportunities to build a better future.</p>
+  </article>
+  <article class="card searchable">
+   <span class="tag">SCIENCE</span>
+   <h3 data-en="The Importance of Clean Water" data-so="Muhiimadda Biyaha Nadiifka ah">The Importance of Clean Water</h3>
+   <p data-en="Clean water is essential for human health, hygiene and everyday life." data-so="Biyaha nadiifka ahi waxay muhiim u yihiin caafimaadka, nadaafadda iyo nolosha maalinlaha ah.">Clean water is essential for human health, hygiene and everyday life.</p>
+  </article>
+  <article class="card searchable">
+   <span class="tag">GENERAL KNOWLEDGE</span>
+   <h3 data-en="How to Become a Successful Student" data-so="Sidee Arday Guuleysta Loo Noqdaa?">How to Become a Successful Student</h3>
+   <p data-en="Set goals, attend lessons, read regularly and practise what you learn." data-so="Samee yoolal, casharrada ka qaybgal, si joogto ah wax u akhri, kuna celceli waxaad barato.">Set goals, attend lessons, read regularly and practise what you learn.</p>
+  </article>
+ </div>
+</section>
+
+<section id="lessons">
+ <h2 data-en="Learning Lessons" data-so="Casharrada Waxbarashada">Learning Lessons</h2>
+ <div class="cards">
+  <div class="card"><h3>English Language</h3><p>Grammar, vocabulary, reading and speaking.</p></div>
+  <div class="card"><h3>Mathematics</h3><p>Basic mathematics, algebra and problem solving.</p></div>
+  <div class="card"><h3>Science</h3><p>Biology, chemistry, physics and general science.</p></div>
+  <div class="card"><h3>Geography</h3><p>Countries, climate, environment and maps.</p></div>
+ </div>
+</section>
+
+<section id="pdfs">
+ <h2 data-en="PDF Notes and Resources" data-so="Qoraallada iyo Agabka PDF">PDF Notes and Resources</h2>
+ <div class="panel">
+  <p data-en="Educational PDF materials will be published here." data-so="Halkan waxaa lagu soo bandhigi doonaa buugaagta iyo qoraallada PDF.">Educational PDF materials will be published here.</p>
+  <p><strong>PDF materials coming soon.</strong></p>
+ </div>
+</section>
+
+<section id="quiz">
+ <h2 data-en="Test Your Knowledge" data-so="Tijaabi Aqoontaada">Test Your Knowledge</h2>
+ <div class="panel">
+  <p>Choose the correct answer.</p>
+  <form id="quizForm">
+   <div class="quiz-question">
+    <strong>1. What is the plural of "child"?</strong>
+    <label><input type="radio" name="q1" value="a"> Childs</label>
+    <label><input type="radio" name="q1" value="b"> Children</label>
+    <label><input type="radio" name="q1" value="c"> Childes</label>
+   </div>
+   <div class="quiz-question">
+    <strong>2. What is 12 × 5?</strong>
+    <label><input type="radio" name="q2" value="a"> 50</label>
+    <label><input type="radio" name="q2" value="b"> 55</label>
+    <label><input type="radio" name="q2" value="c"> 60</label>
+   </div>
+   <div class="quiz-question">
+    <strong>3. Which planet is known as the Red Planet?</strong>
+    <label><input type="radio" name="q3" value="a"> Mars</label>
+    <label><input type="radio" name="q3" value="b"> Earth</label>
+    <label><input type="radio" name="q3" value="c"> Venus</label>
+   </div>
+   <button type="submit">Submit Answers</button>
+  </form>
+  <h3 id="result"></h3>
+ </div>
+</section>
+
+<section id="about">
+ <h2 data-en="About Daily Education" data-so="Ku Saabsan Daily Education">About Daily Education</h2>
+ <div class="panel">
+  <p data-en="Daily Education is an educational platform created to help students, teachers and lifelong learners access useful learning materials." data-so="Daily Education waa madal waxbarasho oo loogu talagalay ardayda, macallimiinta iyo dhammaan dadka doonaya inay aqoontooda kobciyaan.">Daily Education is an educational platform created to help students, teachers and lifelong learners access useful learning materials.</p>
+  <p><strong>Our goal:</strong> Learn today, succeed tomorrow.</p>
+ </div>
+</section>
+
+<section id="contact">
+ <h2 data-en="Contact Us" data-so="Nala Soo Xiriir">Contact Us</h2>
+ <div class="panel">
+  <p>Email: dailyeducation@gmail.com</p>
+  <p>Phone: +252 617 172386</p>
+  <p>Address: No. 3459, Baidoa, Somalia</p>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <h3>Daily Education</h3>
+ <p>Learn Today. Succeed Tomorrow.</p>
+ <p>© <span id="year"></span> Daily Education. All rights reserved.</p>
+</footer>
+
+<script>
+function changeLanguage(){
+ const lang=document.getElementById('language').value;
+ document.querySelectorAll('[data-en]').forEach(el=>{
+  el.textContent=el.getAttribute('data-'+lang);
+ });
+ document.documentElement.lang=lang;
+}
+function searchContent(){
+ const term=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.searchable').forEach(card=>{
+  card.style.display=card.textContent.toLowerCase().includes(term)?'block':'none';
+ });
+}
+document.getElementById('quizForm').addEventListener('submit',function(e){
+ e.preventDefault();
+ const answers={q1:'b',q2:'c',q3:'a'};
+ let score=0;
+ for(const q in answers){
+  const selected=document.querySelector('input[name="'+q+'"]:checked');
+  if(selected&&selected.value===answers[q])score++;
+ }
+ document.getElementById('result').textContent='Your score: '+score+' / 3';
+});
+document.getElementById('year').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
