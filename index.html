@@ -32,6 +32,15 @@ footer a{color:#ffcf55}
 .quiz-question{padding:12px 0;border-bottom:1px solid #ddd}
 .quiz-question label{display:block;margin:8px}
 @media(max-width:600px){.hero h1{font-size:29px}nav{line-height:2}}
+
+.auth-btn{background:#f2a900;color:#142b43;border:0;padding:10px 15px;border-radius:7px;font-weight:bold;cursor:pointer}
+.auth-wrap{max-width:700px;margin:25px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 3px 14px #152b4310}
+.auth-wrap input{width:100%;margin:7px 0 12px}
+.auth-actions{display:flex;gap:10px;flex-wrap:wrap}
+.auth-status{padding:12px;border-radius:8px;background:#eef6f8;margin:12px 0;line-height:1.5}
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:15px}
+.dashboard-tile{background:#f5f7fb;padding:16px;border-radius:9px}
+
 </style>
 </head>
 <body>
@@ -46,6 +55,7 @@ footer a{color:#ffcf55}
   <a href="#quiz" data-en="Quiz" data-so="Imtixaan">Quiz</a>
   <a href="#about" data-en="About" data-so="Nagu Saabsan">About</a>
  </nav>
+ <button class="auth-btn" id="accountButton" type="button" onclick="toggleAccount()">Login / Sign up</button>
  <select id="language" onchange="changeLanguage()">
   <option value="en">English</option>
   <option value="so">Af-Soomaali</option>
@@ -59,6 +69,39 @@ footer a{color:#ffcf55}
 </section>
 
 <main class="wrap">
+<section id="accountSection" class="hidden">
+ <div class="auth-wrap">
+  <h2>Daily Education Account</h2>
+  <div id="authMessage" class="auth-status">Sign in to access your account, or create a student account.</div>
+  <div id="authForms">
+   <form id="signInForm">
+    <h3>Sign in</h3>
+    <label for="loginEmail">Email address</label>
+    <input id="loginEmail" type="email" autocomplete="email" required placeholder="Enter your email">
+    <label for="loginPassword">Password</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter your password">
+    <div class="auth-actions"><button type="submit">Sign in</button><button type="button" class="auth-btn" onclick="showSignUp()">Create account</button></div>
+   </form>
+   <form id="signUpForm" class="hidden">
+    <h3>Create a student account</h3>
+    <label for="signupName">Full name</label>
+    <input id="signupName" type="text" autocomplete="name" required placeholder="Your full name">
+    <label for="signupEmail">Email address</label>
+    <input id="signupEmail" type="email" autocomplete="email" required placeholder="Your email">
+    <label for="signupPassword">Password</label>
+    <input id="signupPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters">
+    <div class="auth-actions"><button type="submit">Create account</button><button type="button" class="auth-btn" onclick="showSignIn()">Back to sign in</button></div>
+   </form>
+  </div>
+  <div id="signedInPanel" class="hidden">
+   <h3 id="welcomeUser">Welcome</h3>
+   <p id="accountDetails"></p>
+   <div id="roleDashboard"></div>
+   <button type="button" onclick="signOutUser()">Sign out</button>
+  </div>
+ </div>
+</section>
+
 
 <section id="articles">
  <h2 data-en="Latest Educational Articles" data-so="Maqaalladii Ugu Dambeeyay">Latest Educational Articles</h2>
@@ -180,5 +223,103 @@ document.getElementById('quizForm').addEventListener('submit',function(e){
 });
 document.getElementById('year').textContent=new Date().getFullYear();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://acuvzglhvdqiagmayeja.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_P4Mq35qHFZp1__uJClvucg_JhomJO82';
+const dailySupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let activeProfile = null;
+
+function toggleAccount(){
+ const section=document.getElementById('accountSection');
+ section.classList.toggle('hidden');
+ if(!section.classList.contains('hidden')) section.scrollIntoView({behavior:'smooth'});
+}
+function showSignUp(){
+ document.getElementById('signInForm').classList.add('hidden');
+ document.getElementById('signUpForm').classList.remove('hidden');
+}
+function showSignIn(){
+ document.getElementById('signUpForm').classList.add('hidden');
+ document.getElementById('signInForm').classList.remove('hidden');
+}
+function setAuthMessage(message){
+ document.getElementById('authMessage').textContent=message;
+}
+async function loadProfile(user){
+ const {data,error}=await dailySupabase.from('profiles')
+  .select('id, full_name, role, created_at').eq('id',user.id).maybeSingle();
+ if(error){
+  setAuthMessage('You are signed in, but your profile could not be loaded. Please check the profiles table permissions (RLS).');
+  console.error('Profile load error:',error.message);
+  return;
+ }
+ if(!data){
+  setAuthMessage('Your account exists, but no profile row was found. Please contact the site owner.');
+  return;
+ }
+ activeProfile=data;
+ document.getElementById('authForms').classList.add('hidden');
+ document.getElementById('signedInPanel').classList.remove('hidden');
+ document.getElementById('welcomeUser').textContent='Welcome, '+(data.full_name||user.email);
+ document.getElementById('accountDetails').textContent='Email: '+user.email+' | Role: '+data.role;
+ const dashboard=document.getElementById('roleDashboard');
+ if(data.role==='owner'){
+  dashboard.innerHTML='<div class="auth-status"><strong>Owner Dashboard</strong><br>You have full owner access to Daily Education. Staff and content management features will be enabled after their database permissions are verified.</div><div class="dashboard-grid"><div class="dashboard-tile"><strong>Account role</strong><p>Owner</p></div><div class="dashboard-tile"><strong>Access</strong><p>Full administration</p></div><div class="dashboard-tile"><strong>Profile</strong><p>Connected to Supabase</p></div></div>';
+ }else if(data.role==='admin'||data.role==='staff'){
+  dashboard.innerHTML='<div class="auth-status"><strong>'+data.role.toUpperCase()+' Dashboard</strong><br>Your access is limited to the permissions assigned by the owner.</div>';
+ }else{
+  dashboard.innerHTML='<div class="auth-status"><strong>Student Account</strong><br>You are signed in as a student. Learning resources are available from the website.</div>';
+ }
+ document.getElementById('accountButton').textContent='My Account';
+}
+document.getElementById('signInForm').addEventListener('submit',async function(e){
+ e.preventDefault();
+ setAuthMessage('Signing in...');
+ const email=document.getElementById('loginEmail').value.trim();
+ const password=document.getElementById('loginPassword').value;
+ const {data,error}=await dailySupabase.auth.signInWithPassword({email,password});
+ if(error){setAuthMessage(error.message);return;}
+ await loadProfile(data.user);
+});
+document.getElementById('signUpForm').addEventListener('submit',async function(e){
+ e.preventDefault();
+ setAuthMessage('Creating your account...');
+ const fullName=document.getElementById('signupName').value.trim();
+ const email=document.getElementById('signupEmail').value.trim();
+ const password=document.getElementById('signupPassword').value;
+ const {data,error}=await dailySupabase.auth.signUp({
+  email,password,options:{data:{full_name:fullName}}
+ });
+ if(error){setAuthMessage(error.message);return;}
+ if(data.session){
+  await loadProfile(data.user);
+ }else{
+  setAuthMessage('Account request received. Please check your email and confirm your address, then sign in.');
+  showSignIn();
+ }
+});
+async function signOutUser(){
+ await dailySupabase.auth.signOut();
+ activeProfile=null;
+ document.getElementById('signedInPanel').classList.add('hidden');
+ document.getElementById('authForms').classList.remove('hidden');
+ document.getElementById('accountButton').textContent='Login / Sign up';
+ setAuthMessage('You have signed out successfully.');
+}
+dailySupabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_IN'&&session?.user) loadProfile(session.user);
+ if(event==='SIGNED_OUT'){
+  activeProfile=null;
+  document.getElementById('signedInPanel').classList.add('hidden');
+  document.getElementById('authForms').classList.remove('hidden');
+ }
+});
+dailySupabase.auth.getSession().then(({data})=>{
+ if(data.session?.user) loadProfile(data.session.user);
+});
+</script>
+
 </body>
 </html>
